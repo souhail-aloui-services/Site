@@ -57,6 +57,45 @@
   .mono { font-family: 'JetBrains Mono', monospace; }
   [hidden] { display: none !important; }
 
+  .form-error {
+    min-height: 20px;
+    color: #f87171;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  #authLoading {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+  }
+
+  .user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .user-bar span { color: var(--muted); font-size: 0.9rem; }
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 20px;
+    font-size: 0.85rem;
+  }
+  .logout-btn:hover { border-color: #f87171; color: #f87171; }
+
   /* ================= AUTH SCENE ================= */
   .scene {
     min-height: 100vh;
@@ -452,16 +491,18 @@
 </head>
 <body>
 
+<div id="authLoading">جاري التحقق من الحساب...</div>
+
 <!-- ============ AUTH SCENE ============ -->
-<div class="scene" id="authScene">
+<div class="scene" id="authScene" hidden>
   <div class="auth-container" id="authContainer">
 
     <div class="form-box login">
       <form id="loginForm">
         <h1>تسجيل الدخول</h1>
         <div class="input-box">
-          <input type="text" placeholder="اسم المستخدم" required>
-          <i class='bx bxs-user'></i>
+          <input type="email" placeholder="البريد الإلكتروني" required>
+          <i class='bx bxs-envelope'></i>
         </div>
         <div class="input-box">
           <input type="password" placeholder="كلمة المرور" required>
@@ -469,6 +510,7 @@
         </div>
         <a href="#" class="forgot-link">نسيت كلمة المرور؟</a>
         <button type="submit" class="btn">دخول</button>
+        <p class="form-error" id="loginError"></p>
         <p class="social-text">أو سجل الدخول عبر</p>
         <div class="social-icons">
           <a href="#"><i class='bx bxl-google'></i></a>
@@ -499,6 +541,7 @@
           <i class='bx bxs-lock-alt'></i>
         </div>
         <button type="submit" class="btn">إنشاء حساب</button>
+        <p class="form-error" id="registerError"></p>
         <p class="social-text">أو سجل عبر</p>
         <div class="social-icons">
           <a href="#"><i class='bx bxl-google'></i></a>
@@ -536,6 +579,10 @@
     <p class="prompt-line mono">npm run start --project="new-website"</p>
     <h1 class="brand-title"><span class="bracket">&lt;</span>SOUHAIL ALAOUI<span class="bracket"> /&gt;</span></h1>
     <p class="brand-sub">Professional Website Builder</p>
+    <div class="user-bar">
+      <span>مرحباً، <span id="userLabel" class="mono"></span></span>
+      <button class="btn logout-btn" id="logoutBtn">تسجيل الخروج</button>
+    </div>
   </header>
 
   <section>
@@ -629,10 +676,39 @@
 
 </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    updateProfile, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, addDoc, collection, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCNSOSjIi6ykF0NsSi_gk8WhyGGrgA84Pw",
+    authDomain: "sohail-alaoui.firebaseapp.com",
+    projectId: "sohail-alaoui",
+    storageBucket: "sohail-alaoui.firebasestorage.app",
+    messagingSenderId: "922775448978",
+    appId: "1:922775448978:web:2362fc4e533ab61a8fa54b",
+    measurementId: "G-K6041VM052"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const authLoading = document.getElementById('authLoading');
   const authContainer = document.getElementById('authContainer');
   const authScene = document.getElementById('authScene');
   const builderPage = document.getElementById('builderPage');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const loginError = document.getElementById('loginError');
+  const registerError = document.getElementById('registerError');
+  const userLabel = document.getElementById('userLabel');
 
   document.getElementById('registerBtn').addEventListener('click', () => authContainer.classList.add('active'));
   document.getElementById('loginBtn').addEventListener('click', () => authContainer.classList.remove('active'));
@@ -646,27 +722,92 @@
     });
   });
 
-  function enterBuilder() {
+  function errorMessage(code) {
+    const map = {
+      'auth/email-already-in-use': 'هاد الإيميل مسجل من قبل، جرب دخول بدل تسجيل',
+      'auth/invalid-email': 'الإيميل غير صالح',
+      'auth/weak-password': 'كلمة السر خاصها 6 حروف على الأقل',
+      'auth/user-not-found': 'ما كايناش حساب بهاد الإيميل',
+      'auth/wrong-password': 'كلمة السر غير صحيحة',
+      'auth/invalid-credential': 'الإيميل أو كلمة السر غير صحيحة',
+      'auth/too-many-requests': 'محاولات كثيرة، حاول من بعد شوية',
+      'auth/network-request-failed': 'مشكل فالاتصال بالإنترنت'
+    };
+    return map[code] || 'وقع خطأ، عاود المحاولة';
+  }
+
+  function showBuilder(user) {
     authScene.setAttribute('hidden', '');
     builderPage.removeAttribute('hidden');
+    userLabel.textContent = user.displayName || user.email;
     window.scrollTo(0, 0);
   }
 
-  document.getElementById('loginForm').addEventListener('submit', e => {
-    e.preventDefault();
-    enterBuilder();
+  function showAuth() {
+    builderPage.setAttribute('hidden', '');
+    authScene.removeAttribute('hidden');
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    authLoading.setAttribute('hidden', '');
+    if (user) showBuilder(user); else showAuth();
   });
 
-  document.getElementById('registerForm').addEventListener('submit', e => {
+  registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    enterBuilder();
+    registerError.textContent = '';
+    const username = registerForm.querySelector('input[type="text"]').value.trim();
+    const email = registerForm.querySelector('input[type="email"]').value.trim();
+    const password = registerForm.querySelector('input[type="password"]').value;
+    const btn = registerForm.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'جاري التسجيل...';
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: username });
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        username, email, createdAt: serverTimestamp()
+      });
+    } catch (err) {
+      registerError.textContent = errorMessage(err.code);
+    } finally {
+      btn.disabled = false; btn.textContent = 'إنشاء حساب';
+    }
   });
 
-  document.getElementById('submitDescription').addEventListener('click', () => {
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginError.textContent = '';
+    const email = loginForm.querySelector('input[type="email"]').value.trim();
+    const password = loginForm.querySelector('input[type="password"]').value;
+    const btn = loginForm.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'جاري الدخول...';
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (err) {
+      loginError.textContent = errorMessage(err.code);
+    } finally {
+      btn.disabled = false; btn.textContent = 'دخول';
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+  document.getElementById('submitDescription').addEventListener('click', async () => {
     const val = document.getElementById('siteDescription').value.trim();
     if (!val) {
       document.getElementById('siteDescription').focus();
       return;
+    }
+    const user = auth.currentUser;
+    try {
+      await addDoc(collection(db, 'requests'), {
+        uid: user ? user.uid : null,
+        email: user ? user.email : null,
+        description: val,
+        createdAt: serverTimestamp()
+      });
+    } catch (err) {
+      console.error('تعذر حفظ الطلب فالقاعدة:', err);
     }
     window.open('https://wa.me/212785330968?text=' + encodeURIComponent('السلام، بغيت موقع:\n' + val), '_blank');
   });
