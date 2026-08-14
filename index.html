@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>&lt;SOUHAIL ALAOUI /&gt; - Professional Website Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120821;
+    --bg-soft: #1a0a2e;
+    --panel: #201038;
+    --primary: #c084fc;
+    --primary-soft: #a855f7;
+    --accent: #34d399;
+    --text: #e9d5ff;
+    --muted: #b399cc;
+    --border: rgba(192, 132, 252, 0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    line-height: 1.8;
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(192,132,252,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192,132,252,0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    top: -20%;
+    right: -10%;
+    width: 60vw;
+    height: 60vw;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(192,132,252,0.22) 0%, transparent 70%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  [hidden] { display: none !important; }
+
+  /* ================= AUTH SCENE ================= */
+  .scene {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 16px;
+  }
+
+  .auth-container {
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    min-height: 520px;
+    background: linear-gradient(160deg, var(--panel), #170a29);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
+    overflow: hidden;
+  }
+
+  .form-box {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    transition: 0.6s ease-in-out 0.2s, visibility 0s 0.6s;
+  }
+  .auth-container.active .form-box { right: 50%; }
+
+  .form-box.register { visibility: hidden; }
+  .auth-container.active .form-box.register { visibility: visible; }
+
+  .form-box.login { right: 0; }
+  .auth-container.active .form-box.login { right: 50%; }
+
+  .form-box.register { right: 0; left: initial; }
+
+  form {
+    width: 100%;
+    padding: 0 44px;
+  }
+  form h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.7rem;
+    color: var(--primary);
+    margin-bottom: 20px;
+  }
+  .input-box {
+    position: relative;
+    margin: 18px 0;
+  }
+  .input-box input {
+    width: 100%;
+    padding: 13px 44px 13px 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .input-box input::placeholder { color: var(--muted); }
+  .input-box input:focus { border-color: var(--primary); background: rgba(192,132,252,0.08); }
+  .input-box i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1.15rem;
+  }
+  .forgot-link {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    text-decoration: none;
+  }
+  .forgot-link:hover { color: var(--primary); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    border-radius: 30px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  form .btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: var(--bg);
+    font-size: 1rem;
+    box-shadow: 0 8px 20px -6px rgba(168,85,247,0.6);
+  }
+  form .btn:hover { background: var(--accent); transform: translateY(-2px); }
+
+  .social-text { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 18px 0 10px; }
+  .social-icons { display: flex; justify-content: center; gap: 10px; }
+  .social-icons a {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+  .social-icons a:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-3px); }
+
+  .toggle-box { position: absolute; inset: 0; }
+  .toggle-box::before {
+    content: "";
+    position: absolute;
+    top: -3%;
+    right: 60%;
+    width: 300%;
+    height: 106%;
+    background: linear-gradient(135deg, var(--primary-soft), #6d28d9);
+    border-radius: 150px;
+    z-index: 1;
+    transition: 1.2s ease-in-out;
+  }
+  .auth-container.active .toggle-box::before { right: 40%; }
+
+  .toggle-panel {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 34px;
+    z-index: 2;
+    color: #fff;
+    transition: 0.6s ease-in-out;
+  }
+  .toggle-panel h1 { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; margin-bottom: 12px; }
+  .toggle-panel p { font-size: 0.9rem; opacity: 0.9; margin-bottom: 22px; }
+  .toggle-left { right: 0; transition-delay: 0.6s; }
+  .auth-container.active .toggle-left { right: -50%; transition-delay: 0.2s; }
+  .toggle-right { right: -50%; transition-delay: 0.2s; }
+  .auth-container.active .toggle-right { right: 0; transition-delay: 0.6s; }
+
+  .btn.outline {
+    background: transparent;
+    border: 1.5px solid #fff;
+    color: #fff;
+    padding: 11px 34px;
+  }
+  .btn.outline:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+
+  /* ================= BUILDER PAGE ================= */
+  .builder-page { animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px);} to { opacity: 1; transform: translateY(0);} }
+
+  .builder-hero { text-align: center; padding: 80px 20px 40px; }
+  .prompt-line {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 0.9rem;
+    opacity: 0.85;
+    margin-bottom: 18px;
+  }
+  .prompt-line::before { content: "$ "; opacity: 0.6; }
+  .brand-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(1.9rem, 6vw, 3.2rem);
+    font-weight: 800;
+    color: var(--primary);
+    text-shadow: 0 0 30px rgba(192,132,252,0.45);
+  }
+  .brand-title .bracket { color: var(--accent); }
+  .brand-sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin-top: 14px;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  section { padding: 40px 20px; max-width: 960px; margin: auto; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+
+  .describe-section {
+    background: linear-gradient(160deg, var(--panel), #170a29);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 30px;
+  }
+  .describe-section label {
+    display: block;
+    text-align: center;
+    font-size: 1.3rem;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    padding: 16px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.25s ease;
+  }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus { border-color: var(--primary); }
+  .describe-section .btn.primary {
+    display: block;
+    margin: 22px auto 0;
+    padding: 14px 40px;
+    background: var(--primary);
+    color: var(--bg);
+    font-size: 1rem;
+    box-shadow: 0 8px 20px -6px rgba(168,85,247,0.6);
+  }
+  .describe-section .btn.primary:hover { background: var(--accent); transform: translateY(-2px); }
+
+  .contact-section { display: flex; justify-content: center; }
+  .whatsapp-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: linear-gradient(160deg, var(--panel), #170a29);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 30px;
+    position: relative;
+  }
+  .whatsapp-btn {
+    background: #25D366;
+    color: #08130c;
+    padding: 14px 30px;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 20px -6px rgba(37,211,102,0.6);
+    text-decoration: none;
+  }
+  .whatsapp-btn:hover { transform: translateY(-2px); background: #2fe578; }
+  .whatsapp-btn i { font-size: 1.3rem; }
+
+  .phone-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 22px;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    direction: ltr;
+  }
+  .phone-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .phone-chip i { font-size: 1.1rem; }
+
+  .copy-toast {
+    position: absolute;
+    bottom: -34px;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--accent);
+    color: #08130c;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, bottom 0.3s ease;
+  }
+  .copy-toast.show { opacity: 1; bottom: -44px; }
+
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+  }
+  .mockup-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  .mockup-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 18px 40px -10px rgba(168,85,247,0.4);
+  }
+  .mockup-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.25);
+  }
+  .mockup-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .mockup-dot.r { background: #f87171; }
+  .mockup-dot.y { background: #fbbf24; }
+  .mockup-dot.g { background: #34d399; }
+
+  .mockup-preview { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .mockup-preview .block { border-radius: 6px; }
+
+  .mockup-preview.shop .top { height: 34px; background: linear-gradient(90deg,#7c3aed,#c084fc); border-radius: 8px; }
+  .mockup-preview.shop .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+  .mockup-preview.shop .grid div { height: 46px; background: rgba(192,132,252,0.18); border: 1px solid var(--border); }
+  .mockup-preview.shop .cta { height: 22px; width: 60%; background: var(--accent); border-radius: 20px; align-self: flex-start; }
+
+  .mockup-preview.restaurant .hero { height: 60px; background: linear-gradient(120deg,#f59e0b,#ef4444); border-radius: 8px; }
+  .mockup-preview.restaurant .line { height: 10px; background: rgba(233,213,255,0.25); border-radius: 4px; }
+  .mockup-preview.restaurant .line.short { width: 50%; }
+  .mockup-preview.restaurant .badge { width: 70px; height: 20px; background: var(--accent); border-radius: 20px; }
+
+  .mockup-preview.agency .split { display: flex; gap: 6px; height: 60px; }
+  .mockup-preview.agency .split div:first-child { flex: 1.4; background: linear-gradient(160deg,#6d28d9,#c084fc); border-radius: 8px; }
+  .mockup-preview.agency .split div:last-child { flex: 1; background: rgba(192,132,252,0.15); border: 1px solid var(--border); border-radius: 8px; }
+  .mockup-preview.agency .line { height: 8px; background: rgba(233,213,255,0.25); border-radius: 4px; }
+
+  .mockup-preview.realestate .hero { height: 50px; background: linear-gradient(120deg,#0891b2,#22d3ee); border-radius: 8px; }
+  .mockup-preview.realestate .row { display: flex; gap: 6px; }
+  .mockup-preview.realestate .row div { flex: 1; height: 34px; background: rgba(34,211,238,0.15); border: 1px solid var(--border); border-radius: 6px; }
+
+  .mockup-card h4 { padding: 0 16px; font-size: 1rem; color: var(--text); }
+  .mockup-card p { padding: 4px 16px 16px; font-size: 0.85rem; color: var(--muted); }
+
+  footer {
+    text-align: center;
+    padding: 30px 20px 50px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 700px) {
+    .auth-container { min-height: 640px; }
+    .form-box { width: 100%; }
+    .auth-container.active .form-box { right: 0; }
+    .form-box.login, .form-box.register { right: 0; }
+    .toggle-box::before { display: none; }
+    .toggle-panel { display: none; }
+    .switch-mobile {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .switch-mobile button {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    .switch-mobile button.on { border-color: var(--primary); color: var(--primary); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCENE ============ -->
+<div class="scene" id="authScene">
+  <div class="auth-container" id="authContainer">
+
+    <div class="form-box login">
+      <form id="loginForm">
+        <h1>تسجيل الدخول</h1>
+        <div class="input-box">
+          <input type="text" placeholder="اسم المستخدم" required>
+          <i class='bx bxs-user'></i>
+        </div>
+        <div class="input-box">
+          <input type="password" placeholder="كلمة المرور" required>
+          <i class='bx bxs-lock-alt'></i>
+        </div>
+        <a href="#" class="forgot-link">نسيت كلمة المرور؟</a>
+        <button type="submit" class="btn">دخول</button>
+        <p class="social-text">أو سجل الدخول عبر</p>
+        <div class="social-icons">
+          <a href="#"><i class='bx bxl-google'></i></a>
+          <a href="#"><i class='bx bxl-facebook'></i></a>
+          <a href="#"><i class='bx bxl-github'></i></a>
+          <a href="#"><i class='bx bxl-linkedin'></i></a>
+        </div>
+        <div class="switch-mobile">
+          <button type="button" class="on" data-target="login">دخول</button>
+          <button type="button" data-target="register">إنشاء حساب</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="form-box register">
+      <form id="registerForm">
+        <h1>إنشاء حساب</h1>
+        <div class="input-box">
+          <input type="text" placeholder="اسم المستخدم" required>
+          <i class='bx bxs-user'></i>
+        </div>
+        <div class="input-box">
+          <input type="email" placeholder="البريد الإلكتروني" required>
+          <i class='bx bxs-envelope'></i>
+        </div>
+        <div class="input-box">
+          <input type="password" placeholder="كلمة المرور" required>
+          <i class='bx bxs-lock-alt'></i>
+        </div>
+        <button type="submit" class="btn">إنشاء حساب</button>
+        <p class="social-text">أو سجل عبر</p>
+        <div class="social-icons">
+          <a href="#"><i class='bx bxl-google'></i></a>
+          <a href="#"><i class='bx bxl-facebook'></i></a>
+          <a href="#"><i class='bx bxl-github'></i></a>
+          <a href="#"><i class='bx bxl-linkedin'></i></a>
+        </div>
+        <div class="switch-mobile">
+          <button type="button" data-target="login">دخول</button>
+          <button type="button" class="on" data-target="register">إنشاء حساب</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toggle-box">
+      <div class="toggle-panel toggle-left">
+        <h1>مرحباً بعودتك!</h1>
+        <p>عندك حساب من قبل؟ سجل الدخول باش تكمل من فين وقفتي</p>
+        <button class="btn outline" id="loginBtn">دخول</button>
+      </div>
+      <div class="toggle-panel toggle-right">
+        <h1>مرحباً بك!</h1>
+        <p>ما عندكش حساب؟ سجل بالإيميل وابدا فمشروعك</p>
+        <button class="btn outline" id="registerBtn">إنشاء حساب</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ BUILDER PAGE ============ -->
+<div class="builder-page" id="builderPage" hidden>
+
+  <header class="builder-hero">
+    <p class="prompt-line mono">npm run start --project="new-website"</p>
+    <h1 class="brand-title"><span class="bracket">&lt;</span>SOUHAIL ALAOUI<span class="bracket"> /&gt;</span></h1>
+    <p class="brand-sub">Professional Website Builder</p>
+  </header>
+
+  <section>
+    <p class="eyebrow mono">// project brief</p>
+    <div class="describe-section">
+      <label for="siteDescription">صف كيفاش بغيتي يكون الموقع ديالك</label>
+      <textarea id="siteDescription" placeholder="مثال: بغيت موقع لمطعم مغربي، ألوان دافئة، صفحة قائمة الطعام، إمكانية حجز طاولة أونلاين، وقسم تقييمات الزبناء..."></textarea>
+      <button class="btn primary" id="submitDescription">إرسال الطلب</button>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow mono">// contact</p>
+    <div class="contact-section">
+      <div class="whatsapp-card">
+        <a href="https://wa.me/212785330968" target="_blank" rel="noopener" class="btn whatsapp-btn">
+          <i class='bx bxl-whatsapp'></i> تواصل معي واتساب
+        </a>
+        <button class="btn phone-chip" id="copyPhone">
+          <i class='bx bx-copy'></i>
+          <span class="mono">0785 330 968</span>
+        </button>
+        <span class="copy-toast" id="copyToast">تم نسخ الرقم ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow mono">// showcase</p>
+    <h2 style="text-align:center; color:var(--primary); font-size:1.8rem; margin-bottom:30px;">نماذج من مواقع احترافية</h2>
+    <div class="showcase-grid">
+
+      <div class="mockup-card">
+        <div class="mockup-bar">
+          <span class="mockup-dot r"></span><span class="mockup-dot y"></span><span class="mockup-dot g"></span>
+        </div>
+        <div class="mockup-preview shop">
+          <div class="top"></div>
+          <div class="grid"><div></div><div></div><div></div></div>
+          <div class="cta"></div>
+        </div>
+        <h4>متجر إلكتروني</h4>
+        <p>واجهة منتجات، سلة شراء، وتصميم يشجع على البيع</p>
+      </div>
+
+      <div class="mockup-card">
+        <div class="mockup-bar">
+          <span class="mockup-dot r"></span><span class="mockup-dot y"></span><span class="mockup-dot g"></span>
+        </div>
+        <div class="mockup-preview restaurant">
+          <div class="hero"></div>
+          <div class="line"></div>
+          <div class="line short"></div>
+          <div class="badge"></div>
+        </div>
+        <h4>مطعم / كافيه</h4>
+        <p>قائمة طعام أنيقة، حجز طاولات، وصور شهية</p>
+      </div>
+
+      <div class="mockup-card">
+        <div class="mockup-bar">
+          <span class="mockup-dot r"></span><span class="mockup-dot y"></span><span class="mockup-dot g"></span>
+        </div>
+        <div class="mockup-preview agency">
+          <div class="split"><div></div><div></div></div>
+          <div class="line"></div>
+          <div class="line short"></div>
+        </div>
+        <h4>وكالة / شركة</h4>
+        <p>عرض خدمات احترافي وهوية بصرية قوية</p>
+      </div>
+
+      <div class="mockup-card">
+        <div class="mockup-bar">
+          <span class="mockup-dot r"></span><span class="mockup-dot y"></span><span class="mockup-dot g"></span>
+        </div>
+        <div class="mockup-preview realestate">
+          <div class="hero"></div>
+          <div class="row"><div></div><div></div></div>
+        </div>
+        <h4>عقارات</h4>
+        <p>عرض عروض عقارية مع فلاتر بحث وخرائط</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    © 2026 &lt;SOUHAIL ALAOUI /&gt; . جميع الحقوق محفوظة
+  </footer>
+
+</div>
+
+<script>
+  const authContainer = document.getElementById('authContainer');
+  const authScene = document.getElementById('authScene');
+  const builderPage = document.getElementById('builderPage');
+
+  document.getElementById('registerBtn').addEventListener('click', () => authContainer.classList.add('active'));
+  document.getElementById('loginBtn').addEventListener('click', () => authContainer.classList.remove('active'));
+
+  document.querySelectorAll('.switch-mobile button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      authContainer.classList.toggle('active', target === 'register');
+      document.querySelectorAll('.switch-mobile button').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll(`.switch-mobile button[data-target="${target}"]`).forEach(b => b.classList.add('on'));
+    });
+  });
+
+  function enterBuilder() {
+    authScene.setAttribute('hidden', '');
+    builderPage.removeAttribute('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    enterBuilder();
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', e => {
+    e.preventDefault();
+    enterBuilder();
+  });
+
+  document.getElementById('submitDescription').addEventListener('click', () => {
+    const val = document.getElementById('siteDescription').value.trim();
+    if (!val) {
+      document.getElementById('siteDescription').focus();
+      return;
+    }
+    window.open('https://wa.me/212785330968?text=' + encodeURIComponent('السلام، بغيت موقع:\n' + val), '_blank');
+  });
+
+  document.getElementById('copyPhone').addEventListener('click', async () => {
+    const toast = document.getElementById('copyToast');
+    try {
+      await navigator.clipboard.writeText('0785330968');
+    } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = '0785330968';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  });
+</script>
+
+</body>
+</html>
